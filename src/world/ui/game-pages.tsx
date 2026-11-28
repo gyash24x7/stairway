@@ -14,6 +14,9 @@ import { FishJoinPage } from "@/games/fish/ui/join-page";
 import { KingdominoGamePage } from "@/games/kingdomino/ui/game-page";
 import { KingdominoHomePage } from "@/games/kingdomino/ui/home-page";
 import { KingdominoJoinPage } from "@/games/kingdomino/ui/join-page";
+import { PictionaryGamePage } from "@/games/pictionary/ui/game-page";
+import { PictionaryHomePage } from "@/games/pictionary/ui/home-page";
+import { PictionaryJoinPage } from "@/games/pictionary/ui/join-page";
 import { SplendorGamePage } from "@/games/splendor/ui/game-page";
 import { SplendorHomePage } from "@/games/splendor/ui/home-page";
 import { SplendorJoinPage } from "@/games/splendor/ui/join-page";
@@ -47,6 +50,7 @@ const PAGES: Record<GameName, GamePages> = {
 	coup: { home: CoupHomePage, game: CoupGamePage, join: CoupJoinPage },
 	fish: { home: FishHomePage, game: FishGamePage, join: FishJoinPage },
 	kingdomino: { home: KingdominoHomePage, game: KingdominoGamePage, join: KingdominoJoinPage },
+	pictionary: { home: PictionaryHomePage, game: PictionaryGamePage, join: PictionaryJoinPage },
 	splendor: { home: SplendorHomePage, game: SplendorGamePage, join: SplendorJoinPage },
 	tictactoe: { home: TicTacToeHomePage, game: TicTacToeGamePage, join: TicTacToeJoinPage },
 	wordle: { home: WordleHomePage, game: WordleGamePage, join: WordleJoinPage }

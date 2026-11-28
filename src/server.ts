@@ -44,6 +44,11 @@ import { FishApiLive } from "@/games/fish/server/handlers";
 import { KingdominoApi } from "@/games/kingdomino/contract";
 import { KingdominoEngineLive } from "@/games/kingdomino/server/engine";
 import { KingdominoApiLive } from "@/games/kingdomino/server/handlers";
+import { PictionaryApi } from "@/games/pictionary/contract";
+import { CanvasRoomsLive } from "@/games/pictionary/server/canvas-rooms";
+import { PictionaryCanvasRoute } from "@/games/pictionary/server/canvas-socket";
+import { PictionaryEngineLive } from "@/games/pictionary/server/engine";
+import { PictionaryApiLive } from "@/games/pictionary/server/handlers";
 import { SplendorApi } from "@/games/splendor/contract";
 import { SplendorEngineLive } from "@/games/splendor/server/engine";
 import { SplendorApiLive } from "@/games/splendor/server/handlers";
@@ -106,7 +111,8 @@ const StairwayApi = HttpApi.make( "api" )
 	.addHttpApi( FishApi )
 	.addHttpApi( WordleApi )
 	.addHttpApi( CallbreakApi )
-	.addHttpApi( CoupApi );
+	.addHttpApi( CoupApi )
+	.addHttpApi( PictionaryApi );
 
 const PushLive = PushNotifierLive.pipe(
 	Layer.provideMerge( PushRepositoryLive ),
@@ -118,6 +124,7 @@ const StairwayEnginesLive = Layer.mergeAll(
 	CoupEngineLive,
 	FishEngineLive,
 	KingdominoEngineLive,
+	PictionaryEngineLive,
 	SplendorEngineLive,
 	TicTacToeEngineLive,
 	WordleEngineLive
@@ -132,10 +139,14 @@ const StairwayApiLive = HttpApiBuilder.layer( StairwayApi ).pipe(
 	Layer.provide( CoupApiLive ),
 	Layer.provide( FishApiLive ),
 	Layer.provide( KingdominoApiLive ),
+	Layer.provide( PictionaryApiLive ),
 	Layer.provide( SplendorApiLive ),
 	Layer.provide( TicTacToeApiLive ),
-	Layer.provide( StairwayEnginesLive ),
 	Layer.provide( WordleApiLive ),
+	Layer.provide( Layer.mergeAll(
+		StairwayEnginesLive,
+		ChatRoomsLive.pipe( Layer.provide( ChatHistoryLive ) )
+	) ),
 	Layer.provide( AuthMiddlewareLive ),
 	Layer.provide( SessionServiceLive ),
 	Layer.provide( WebAuthnServiceLive ),
@@ -172,11 +183,34 @@ const WorldSocketLive = WorldSocketRoute.pipe(
  * Each table's chat socket, beside the world's. `ChatAccess` asks the game
  * entities who a caller is, so it is built over the same engines, generator
  * and runner as the API — the same layer values, memoised, so one cluster.
+ *
+ * `ChatRoomsLive` is given to the API as well, because pictionary's guess
+ * handler posts a miss to the table's chat. Memoised the same way, so the
+ * handler posts into the very rooms these sockets are reading.
  */
 const ChatSocketLive = ChatSocketRoute.pipe(
 	Layer.provide( ChatRoomsLive ),
 	Layer.provide( ChatAccessLive ),
 	Layer.provide( Layer.mergeAll( ChatHistoryLive, IceServersLive, SessionServiceLive ) ),
+	Layer.provide( StairwayEnginesLive ),
+	Layer.provide( PushLive ),
+	Layer.provide( GeneratorLive ),
+	Layer.provide( DatabaseLive ),
+	Layer.provide( RunnerLive ),
+	Layer.provide( PersistenceLive ),
+	Layer.provide( RedisLive ),
+	Layer.provide( PgClientLive ),
+	Layer.provide( BunServices.layer )
+);
+
+/**
+ * Pictionary's drawing socket, beside the chat's. It asks the pictionary entity
+ * who may draw, so it is built over the same engines, generator and runner as
+ * the API — the same layer values, memoised, so one cluster.
+ */
+const PictionaryCanvasLive = PictionaryCanvasRoute.pipe(
+	Layer.provide( CanvasRoomsLive ),
+	Layer.provide( SessionServiceLive ),
 	Layer.provide( StairwayEnginesLive ),
 	Layer.provide( PushLive ),
 	Layer.provide( GeneratorLive ),
@@ -207,7 +241,14 @@ const BunServerLive = BunHttpServer.layerConfig( {
 	idleTimeout: Config.succeed( 60 )
 } );
 
-const ApiLive = Layer.mergeAll( HttpApiLive, WorldSocketLive, ChatSocketLive, SpaLive, AssetsLive );
+const ApiLive = Layer.mergeAll(
+	HttpApiLive,
+	WorldSocketLive,
+	ChatSocketLive,
+	PictionaryCanvasLive,
+	SpaLive,
+	AssetsLive
+);
 const ServerLive = HttpRouter.serve( ApiLive ).pipe( Layer.provide( BunServerLive ) );
 
 Layer.launch( ServerLive ).pipe( BunRuntime.runMain );

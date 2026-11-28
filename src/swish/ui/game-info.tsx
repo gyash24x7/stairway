@@ -1,5 +1,12 @@
 import { cn } from "cn";
-import { CheckIcon, CopyIcon, MenuIcon, MonitorIcon, Share2Icon, SmartphoneIcon } from "lucide-react";
+import {
+	CheckIcon,
+	CopyIcon,
+	MenuIcon,
+	MonitorIcon,
+	Share2Icon,
+	SmartphoneIcon
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router";
@@ -216,7 +223,9 @@ export function GameInfo( props: GameInfoProps ) {
 					<Button
 						onClick={ handleCopy }
 						size={ "icon" }
-						title={ copied ? "Invite link copied" : shareable ? "Share the invite link" : "Copy the invite link" }
+						title={ copied ? "Invite link copied" : shareable
+							? "Share the invite link"
+							: "Copy the invite link" }
 						className={ "w-8 h-8 md:h-10 md:w-10" }
 					>
 						<Icon className={ "w-4 h-4 md:h-6 md:w-6" }/>

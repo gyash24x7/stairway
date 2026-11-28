@@ -8,6 +8,7 @@ import { CallbreakEngine } from "@/games/callbreak/server/engine";
 import { CoupEngine } from "@/games/coup/server/engine";
 import { FishEngine } from "@/games/fish/server/engine";
 import { KingdominoEngine } from "@/games/kingdomino/server/engine";
+import { PictionaryEngine } from "@/games/pictionary/server/engine";
 import { SplendorEngine } from "@/games/splendor/server/engine";
 import { TicTacToeEngine } from "@/games/tictactoe/server/engine";
 import { WordleEngine } from "@/games/wordle/server/engine";
@@ -45,6 +46,7 @@ export const ChatAccessLive = Layer.effect(
 			coup: ( yield* CoupEngine ).membership,
 			fish: ( yield* FishEngine ).membership,
 			kingdomino: ( yield* KingdominoEngine ).membership,
+			pictionary: ( yield* PictionaryEngine ).membership,
 			splendor: ( yield* SplendorEngine ).membership,
 			tictactoe: ( yield* TicTacToeEngine ).membership,
 			wordle: ( yield* WordleEngine ).membership

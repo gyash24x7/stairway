@@ -77,7 +77,8 @@ export function TableChat( { game }: { game: GameName } ) {
 	const inCall = Array.from( chat.members.values() ).filter( member => member.inCall );
 
 	return (
-		<div className={ "fixed z-40 bottom-3 left-3 right-3 md:right-auto flex flex-col items-start gap-2 pointer-events-none" }>
+		<div
+			className={ "fixed z-40 bottom-3 left-3 right-3 md:right-auto flex flex-col items-start gap-2 pointer-events-none" }>
 			{ open && (
 				<ChatPanel
 					chat={ chat }
@@ -143,13 +144,15 @@ function ChatPanel( { chat, connection, call, session, onClose }: PanelProps ) {
 						{ chat.status === "failed" ? "offline" : "reconnecting…" }
 					</span>
 				) }
-				<Button size={ "icon" } variant={ "neutral" } onClick={ onClose } aria-label={ "Close chat" }>
+				<Button size={ "icon" } variant={ "neutral" } onClick={ onClose }
+								aria-label={ "Close chat" }>
 					<XIcon className={ "w-4 h-4" }/>
 				</Button>
 			</header>
 
 			{ self && (
-				<CallControls self={ self } chat={ chat } call={ call } session={ session } inCall={ inCall.length }/>
+				<CallControls self={ self } chat={ chat } call={ call } session={ session }
+											inCall={ inCall.length }/>
 			) }
 
 			{ showCall && self && (
@@ -228,7 +231,8 @@ function CallControls( { self, chat, call, session, inCall }: {
 				aria-label={ call.media.audio ? "Mute" : "Unmute" }
 				onClick={ () => session.setMedia( { ...call.media, audio: !call.media.audio } ) }
 			>
-				{ call.media.audio ? <MicIcon className={ "w-4 h-4" }/> : <MicOffIcon className={ "w-4 h-4" }/> }
+				{ call.media.audio ? <MicIcon className={ "w-4 h-4" }/> : <MicOffIcon
+					className={ "w-4 h-4" }/> }
 			</Button>
 			<Button
 				size={ "icon" }
@@ -237,7 +241,8 @@ function CallControls( { self, chat, call, session, inCall }: {
 				aria-label={ call.media.video ? "Turn camera off" : "Turn camera on" }
 				onClick={ () => session.setMedia( { ...call.media, video: !call.media.video } ) }
 			>
-				{ call.media.video ? <VideoIcon className={ "w-4 h-4" }/> : <VideoOffIcon className={ "w-4 h-4" }/> }
+				{ call.media.video ? <VideoIcon className={ "w-4 h-4" }/> : <VideoOffIcon
+					className={ "w-4 h-4" }/> }
 			</Button>
 			<Button size={ "sm" } className={ "ml-auto" } onClick={ session.stop }>
 				<PhoneOffIcon className={ "w-4 h-4" }/>
@@ -284,7 +289,8 @@ function VideoTile( { member, stream, local = false }: {
 					</Avatar>
 				</div>
 			) }
-			<div className={ "absolute bottom-0 inset-x-0 flex items-center gap-1 px-1 bg-black/50 text-white text-xs" }>
+			<div
+				className={ "absolute bottom-0 inset-x-0 flex items-center gap-1 px-1 bg-black/50 text-white text-xs" }>
 				{ !member.audio && <MicOffIcon className={ "w-3 h-3 shrink-0" }/> }
 				<span className={ "truncate" }>{ local ? "You" : member.name }</span>
 			</div>
@@ -353,7 +359,8 @@ function MessageList( { messages, selfUserId }: {
 			{ messages.map( message => {
 				const mine = message.userId === selfUserId;
 				return (
-					<div key={ message.id } className={ cn( "flex gap-2 items-start", mine && "flex-row-reverse" ) }>
+					<div key={ message.id }
+							 className={ cn( "flex gap-2 items-start", mine && "flex-row-reverse" ) }>
 						<Avatar className={ "w-6 h-6 rounded-full border-2 border-outline shrink-0" }>
 							<AvatarImage src={ message.avatar } alt={ "" } className={ "bg-background" }/>
 						</Avatar>
@@ -372,7 +379,10 @@ function MessageList( { messages, selfUserId }: {
 	);
 }
 
-function MessageInput( { onSay, disabled }: { onSay: ( text: string ) => void; disabled: boolean } ) {
+function MessageInput( { onSay, disabled }: {
+	onSay: ( text: string ) => void;
+	disabled: boolean;
+} ) {
 	const [ text, setText ] = useState( "" );
 
 	return (
@@ -396,7 +406,8 @@ function MessageInput( { onSay, disabled }: { onSay: ( text: string ) => void; d
 				// keys of its own (wordle's guesses, the world's walking).
 				onKeyDown={ event => event.stopPropagation() }
 			/>
-			<Button type={ "submit" } size={ "icon" } disabled={ disabled || !text.trim() } aria-label={ "Send" }>
+			<Button type={ "submit" } size={ "icon" } disabled={ disabled || !text.trim() }
+							aria-label={ "Send" }>
 				<SendIcon className={ "w-4 h-4" }/>
 			</Button>
 		</form>

@@ -50,11 +50,14 @@ const flat = ( name: string, config = {} ) => makeTable( Flat, {
 
 describe( "swish engine: notifications", () => {
 
-	it.live( "tells nobody when the creator sits at their own empty table", () => Effect.gen( function* () {
-		const game = yield* flat( "push-create" );
+	it.live(
+		"tells nobody when the creator sits at their own empty table",
+		() => Effect.gen( function* () {
+			const game = yield* flat( "push-create" );
 
-		assert.deepStrictEqual( yield* sentSince( game.pushes ), [] );
-	} ) );
+			assert.deepStrictEqual( yield* sentSince( game.pushes ), [] );
+		} )
+	);
 
 	it.live(
 		"tells the seated a player joined, then everybody the game started — the first seat that it is their turn",
@@ -105,20 +108,23 @@ describe( "swish engine: notifications", () => {
 		] );
 	} ) );
 
-	it.live( "sends nothing for a bot's seat, nor for a bot taking one", () => Effect.gen( function* () {
-		const game = yield* makeTable( Flat, {
-			players: [ seats.alice ],
-			name: "push-bots",
-			config: { playerCount: 2, allowBonus: true, target: 10, ...PARKED }
-		} );
+	it.live(
+		"sends nothing for a bot's seat, nor for a bot taking one",
+		() => Effect.gen( function* () {
+			const game = yield* makeTable( Flat, {
+				players: [ seats.alice ],
+				name: "push-bots",
+				config: { playerCount: 2, allowBonus: true, target: 10, ...PARKED }
+			} );
 
-		yield* game.addBots();
-		yield* game.move( "alice", "score", { points: 1 } );
+			yield* game.addBots();
+			yield* game.move( "alice", "score", { points: 1 } );
 
-		const sent = yield* sentSince( game.pushes );
-		assert.isTrue( sent.every( push => push.to === alice ) );
-		assert.isFalse( sent.some( push => push.kind === "joined" ) );
-	} ) );
+			const sent = yield* sentSince( game.pushes );
+			assert.isTrue( sent.every( push => push.to === alice ) );
+			assert.isFalse( sent.some( push => push.kind === "joined" ) );
+		} )
+	);
 
 	it.live( "asks the responders of a window, and only them", () => Effect.gen( function* () {
 		const game = yield* makeTable( Asking, {
@@ -137,19 +143,22 @@ describe( "swish engine: notifications", () => {
 		] );
 	} ) );
 
-	it.live( "points everybody at the rematch once somebody asks for one", () => Effect.gen( function* () {
-		const game = yield* flat( "push-rematch" );
-		yield* game.joinAll();
-		yield* game.move( "alice", "score", { points: 10 } );
-		const from = yield* mark( game.pushes );
+	it.live(
+		"points everybody at the rematch once somebody asks for one",
+		() => Effect.gen( function* () {
+			const game = yield* flat( "push-rematch" );
+			yield* game.joinAll();
+			yield* game.move( "alice", "score", { points: 10 } );
+			const from = yield* mark( game.pushes );
 
-		const next = yield* game.rematch( "bob" );
-		yield* settle;
+			const next = yield* game.rematch( "bob" );
+			yield* settle;
 
-		const rematch = game.pushes().slice( from ).filter( push => push.kind === "rematch" );
-		assert.deepStrictEqual( rematch.map( push => push.playerId as string ), [ alice, bob ] );
-		assert.isTrue( rematch.every( push => push.notice.url === `/flattest/${ next.gameId }` ) );
-	} ) );
+			const rematch = game.pushes().slice( from ).filter( push => push.kind === "rematch" );
+			assert.deepStrictEqual( rematch.map( push => push.playerId as string ), [ alice, bob ] );
+			assert.isTrue( rematch.every( push => push.notice.url === `/flattest/${ next.gameId }` ) );
+		} )
+	);
 
 	it.live( "leaves out a player who is watching the game", () => Effect.gen( function* () {
 		const game = yield* flat( "push-watching" );
