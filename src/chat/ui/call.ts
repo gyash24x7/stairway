@@ -9,7 +9,11 @@ import type { ChatConnection, ChatState, Media } from "@/chat/ui/connection";
  * The camera asked for. Small on purpose: in a mesh every browser uploads its
  * camera once per peer, so a call of five uploads four copies.
  */
-const VIDEO: MediaTrackConstraints = { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 24 } };
+const VIDEO: MediaTrackConstraints = {
+	width: { ideal: 640 },
+	height: { ideal: 360 },
+	frameRate: { ideal: 24 }
+};
 
 /** Per-peer upload cap, and the lower one once the call is big enough to strain an uplink. */
 const BITRATE = 300_000;
@@ -240,7 +244,12 @@ export class CallSession {
 	};
 
 	private connect( connId: string ) {
-		const pc = new RTCPeerConnection( { iceServers: this.iceServers.map( server => ( { ...server, urls: [ ...server.urls ] } ) ) } );
+		const pc = new RTCPeerConnection( {
+			iceServers: this.iceServers.map( server => ( {
+				...server,
+				urls: [ ...server.urls ]
+			} ) )
+		} );
 		const peer: Peer = {
 			pc,
 			polite: ( this.selfId ?? "" ) < connId,
@@ -320,7 +329,10 @@ export class CallSession {
 	private sendDescription( to: string, pc: RTCPeerConnection ) {
 		const description = pc.localDescription;
 		if ( description && ( description.type === "offer" || description.type === "answer" ) ) {
-			this.connection.signal( to, DescriptionSignal.make( { type: description.type, sdp: description.sdp } ) );
+			this.connection.signal(
+				to,
+				DescriptionSignal.make( { type: description.type, sdp: description.sdp } )
+			);
 		}
 	}
 
@@ -349,7 +361,12 @@ export class CallSession {
 	}
 
 	private publishRemotes() {
-		this.set( { remotes: new Map( [ ...this.peers ].map( ( [ connId, peer ] ) => [ connId, peer.stream ] ) ) } );
+		this.set( {
+			remotes: new Map( [ ...this.peers ].map( ( [ connId, peer ] ) => [
+				connId,
+				peer.stream
+			] ) )
+		} );
 	}
 
 	private set( next: Partial<CallState> ) {
@@ -404,7 +421,10 @@ export function useCall( connection: ChatConnection | undefined, chat: ChatState
 		}
 		const next = new CallSession( connection );
 		setSession( next );
-		const unsubscribe = connection.onSignal( ( from, payload ) => void next.receive( from, payload ) );
+		const unsubscribe = connection.onSignal( ( from, payload ) => void next.receive(
+			from,
+			payload
+		) );
 		return () => {
 			unsubscribe();
 			next.stop();

@@ -94,9 +94,10 @@ export const IceServersLive = Layer.effect(
 		);
 
 		const get = cached.pipe(
-			Effect.catchCause( cause => Effect.logWarning( "chat: TURN credentials unavailable", cause ).pipe(
-				Effect.as( [ STUN ] )
-			) )
+			Effect.catchCause( cause => Effect.logWarning( "chat: TURN credentials unavailable", cause )
+				.pipe(
+					Effect.as( [ STUN ] )
+				) )
 		);
 
 		return IceServers.of( { get } );

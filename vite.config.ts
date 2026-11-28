@@ -9,7 +9,7 @@ import { VitePWA } from "vite-plugin-pwa";
 // The config is bundled before the `@/` alias it declares exists, so this is
 // the one place in the project that has to reach into `src` relatively.
 // oxlint-disable-next-line no-restricted-imports
-import { GAME_NAMES, GAMES } from "./src/shared/games";
+import { GAME_NAMES, GAMES } from "./src/shared/games.ts";
 
 
 /**

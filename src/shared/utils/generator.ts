@@ -23,7 +23,7 @@ export const GeneratorLive = Layer.effect( Generator, Effect.gen( function* () {
 		uniqueNamesGenerator( { separator: " ", dictionaries: [ names ], length, seed } );
 
 	return Generator.of( {
-		generateId: () => crypto.randomUUIDv7.pipe( Effect.orDie ),
+		generateId: () => crypto.randomUUIDv7().pipe( Effect.orDie ),
 		generateName: ( seed = "" ) => Effect.succeed( namesGenerator( 1, seed ) ),
 		generateAvatar: ( seed = "" ) => Effect.succeed(
 			Str.concat( AVATAR_BASE_URL, encodeURIComponent( seed ) )

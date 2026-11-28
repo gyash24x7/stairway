@@ -38,12 +38,15 @@ export default defineConfig( {
 			 * and every `handlers.ts` are declarations and one-line adapters onto the
 			 * engine — the thing they delegate to is what this suite drives, and
 			 * counting them would only measure whether an HTTP server was started.
+			 * Pictionary's canvas socket is the same kind of file: the upgrade and the
+			 * frame loop around `CanvasRooms`, which is tested on its own.
 			 */
 			exclude: [
 				"src/**/ui/**",
 				"src/**/*.tsx",
 				"src/games/*/contract.ts",
 				"src/games/*/server/handlers.ts",
+				"src/games/pictionary/server/canvas-socket.ts",
 				"src/games/wordle/dictionary.ts",
 				"src/swish/endpoints.ts",
 				"src/**/tables.ts"

@@ -60,7 +60,11 @@ export const VapidLive = Layer.effect( Vapid, Effect.gen( function* () {
  * database than the defect handler does.
  */
 export class PushRepository extends Context.Service<PushRepository, {
-	readonly save: ( userId: UserId, input: SubscriptionInput, userAgent: string | undefined ) => Effect.Effect<void>;
+	readonly save: (
+		userId: UserId,
+		input: SubscriptionInput,
+		userAgent: string | undefined
+	) => Effect.Effect<void>;
 	readonly remove: ( userId: UserId, endpoint: string ) => Effect.Effect<void>;
 	readonly forUsers: ( userIds: ReadonlyArray<UserId> ) => Effect.Effect<ReadonlyArray<PushSubscriptionRow>>;
 	readonly forget: ( endpoint: string ) => Effect.Effect<void>;
@@ -90,7 +94,10 @@ export const PushRepositoryLive = Layer.effect( PushRepository, Effect.gen( func
 
 		remove: Effect.fn( function* ( userId, endpoint ) {
 			yield* db.delete( pushSubscriptions )
-				.where( and( eq( pushSubscriptions.userId, userId ), eq( pushSubscriptions.endpoint, endpoint ) ) )
+				.where( and(
+					eq( pushSubscriptions.userId, userId ),
+					eq( pushSubscriptions.endpoint, endpoint )
+				) )
 				.pipe( Effect.orDie );
 		} ),
 
@@ -159,7 +166,10 @@ export const PushNotifierLive = Layer.effect( Notifier, Effect.gen( function* ()
 		privateKey: Redacted.value( vapid.value.privateKey )
 	};
 
-	const send = ( push: Push, row: PushSubscriptionRow ) => Effect.tryPromise( () => webpush.sendNotification(
+	const send = (
+		push: Push,
+		row: PushSubscriptionRow
+	) => Effect.tryPromise( () => webpush.sendNotification(
 		{ endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
 		JSON.stringify( push.notice ),
 		{
@@ -179,7 +189,8 @@ export const PushNotifierLive = Layer.effect( Notifier, Effect.gen( function* ()
 		notify: pushes => Effect.gen( function* () {
 			const rows = yield* repository.forUsers( pushes.map( push => push.playerId as string as UserId ) );
 			yield* Effect.forEach(
-				pushes.flatMap( push => rows.filter( row => row.userId === push.playerId ).map( row => [ push, row ] as const ) ),
+				pushes.flatMap( push => rows.filter( row => row.userId === push.playerId )
+					.map( row => [ push, row ] as const ) ),
 				( [ push, row ] ) => send( push, row ),
 				{ concurrency: 8, discard: true }
 			);

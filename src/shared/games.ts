@@ -12,6 +12,7 @@ export const GAME_NAMES = [
 	"callbreak",
 	"coup",
 	"wordle",
+	"pictionary",
 	"tictactoe",
 	"splendor",
 	"kingdomino"
@@ -34,6 +35,7 @@ export const GAMES: Record<GameName, GameMeta> = {
 	},
 	coup: { title: "COUP", tagline: "Bluff your way to being the last influence standing." },
 	wordle: { title: "WORDLE", tagline: "Six guesses to find the five-letter word." },
+	pictionary: { title: "PICTIONARY", tagline: "Draw the word, guess the drawing, beat the clock." },
 	tictactoe: { title: "TIC TAC TOE", tagline: "Three in a row, the classic way." },
 	splendor: { title: "SPLENDOR", tagline: "Collect gems, buy developments, court the nobles." },
 	kingdomino: {

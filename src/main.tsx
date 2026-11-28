@@ -23,6 +23,9 @@ import { KingdominoCouchPage } from "@/games/kingdomino/ui/couch-page";
 import { KingdominoGamePage } from "@/games/kingdomino/ui/game-page";
 import { KingdominoHomePage } from "@/games/kingdomino/ui/home-page";
 import { KingdominoJoinPage } from "@/games/kingdomino/ui/join-page";
+import { PictionaryGamePage } from "@/games/pictionary/ui/game-page";
+import { PictionaryHomePage } from "@/games/pictionary/ui/home-page";
+import { PictionaryJoinPage } from "@/games/pictionary/ui/join-page";
 import { SplendorControllerPage } from "@/games/splendor/ui/controller-page";
 import { SplendorCouchPage } from "@/games/splendor/ui/couch-page";
 import { SplendorGamePage } from "@/games/splendor/ui/game-page";
@@ -81,12 +84,22 @@ const router = createBrowserRouter( [
 			},
 
 			{ path: "/tictactoe", element: <TicTacToeHomePage/> },
-			{ path: "/tictactoe/:gameId", element: <><TicTacToeGamePage/><TableChat game={ "tictactoe" }/></> },
+			{
+				path: "/tictactoe/:gameId",
+				element: <><TicTacToeGamePage/><TableChat game={ "tictactoe" }/></>
+			},
 			{ path: "/tictactoe/:gameId/join", element: <TicTacToeJoinPage/> },
 
 			{ path: "/wordle", element: <WordleHomePage/> },
 			{ path: "/wordle/:gameId", element: <><WordleGamePage/><TableChat game={ "wordle" }/></> },
 			{ path: "/wordle/:gameId/join", element: <WordleJoinPage/> },
+
+			{ path: "/pictionary", element: <PictionaryHomePage/> },
+			{
+				path: "/pictionary/:gameId",
+				element: <><PictionaryGamePage/><TableChat game={ "pictionary" }/></>
+			},
+			{ path: "/pictionary/:gameId/join", element: <PictionaryJoinPage/> },
 
 			{ path: "/coup", element: <CoupHomePage/> },
 			{ path: "/coup/:gameId", element: <><CoupGamePage/><TableChat game={ "coup" }/></> },
@@ -97,17 +110,26 @@ const router = createBrowserRouter( [
 			{ path: "/fish/:gameId/join", element: <FishJoinPage/> },
 
 			{ path: "/callbreak", element: <CallbreakHomePage/> },
-			{ path: "/callbreak/:gameId", element: <><CallbreakGamePage/><TableChat game={ "callbreak" }/></> },
+			{
+				path: "/callbreak/:gameId",
+				element: <><CallbreakGamePage/><TableChat game={ "callbreak" }/></>
+			},
 			{ path: "/callbreak/:gameId/join", element: <CallbreakJoinPage/> },
 			{ path: "/callbreak/:gameId/controller", element: <CallbreakControllerPage/> },
 
 			{ path: "/kingdomino", element: <KingdominoHomePage/> },
-			{ path: "/kingdomino/:gameId", element: <><KingdominoGamePage/><TableChat game={ "kingdomino" }/></> },
+			{
+				path: "/kingdomino/:gameId",
+				element: <><KingdominoGamePage/><TableChat game={ "kingdomino" }/></>
+			},
 			{ path: "/kingdomino/:gameId/join", element: <KingdominoJoinPage/> },
 			{ path: "/kingdomino/:gameId/controller", element: <KingdominoControllerPage/> },
 
 			{ path: "/splendor", element: <SplendorHomePage/> },
-			{ path: "/splendor/:gameId", element: <><SplendorGamePage/><TableChat game={ "splendor" }/></> },
+			{
+				path: "/splendor/:gameId",
+				element: <><SplendorGamePage/><TableChat game={ "splendor" }/></>
+			},
 			{ path: "/splendor/:gameId/join", element: <SplendorJoinPage/> },
 			{ path: "/splendor/:gameId/controller", element: <SplendorControllerPage/> }
 		]

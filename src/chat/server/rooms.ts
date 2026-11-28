@@ -10,9 +10,17 @@ import type * as Scope from "effect/Scope";
 import * as SynchronizedRef from "effect/SynchronizedRef";
 
 import type { User } from "@/auth/schema";
-import type { ChatMember, ChatMessage, ChatRole, ClientEvent, RefusalReason, ServerEvent } from "@/chat/schema";
+import type {
+	ChatMember,
+	ChatMessage,
+	ChatRole,
+	ClientEvent,
+	RefusalReason,
+	ServerEvent
+} from "@/chat/schema";
 import {
 	MAX_CALL_SIZE,
+	MAX_MESSAGE_LENGTH,
 	MemberJoinedEvent,
 	MemberLeftEvent,
 	MemberUpdatedEvent,
@@ -98,6 +106,13 @@ export class ChatRooms extends Context.Service<ChatRooms, {
 	readonly leave: ( connId: string ) => Effect.Effect<void>;
 	readonly setRole: ( connId: string, role: ChatRole ) => Effect.Effect<void>;
 	readonly handle: ( connId: string, message: ClientEvent ) => Effect.Effect<void>;
+	/**
+	 * Posts to `room` on a user's behalf, from the server rather than a socket —
+	 * a game putting something a player did into the table's talk. The user need
+	 * not be connected, and the pace limit does not apply: what calls this is a
+	 * request the user already made, paced by whatever let that through.
+	 */
+	readonly post: ( room: string, user: User, text: string ) => Effect.Effect<void>;
 	/** The members of `room`, for tests and diagnostics. */
 	readonly members: ( room: string ) => Effect.Effect<ReadonlyArray<ChatMember>>;
 }>()( "chat/ChatRooms" ) {}
@@ -136,7 +151,12 @@ export const ChatRoomsLive = Layer.effect(
 			} );
 
 		/** Replaces one member and tells their room, when they are still here. */
-		const update = ( entries: Entries, entry: Entry, member: ChatMember, extra: ReadonlyArray<Delivery> = [] ) => {
+		const update = (
+			entries: Entries,
+			entry: Entry,
+			member: ChatMember,
+			extra: ReadonlyArray<Delivery> = []
+		) => {
 			const next = HashMap.set( entries, member.connId, { ...entry, member } );
 			return [
 				next,
@@ -169,7 +189,11 @@ export const ChatRoomsLive = Layer.effect(
 					tokens: SAY_BURST,
 					refilledAt: 0
 				} );
-				return [ others, next, toAll( next, room, MemberJoinedEvent.make( { member: self } ) ) ] as const;
+				return [
+					others,
+					next,
+					toAll( next, room, MemberJoinedEvent.make( { member: self } ) )
+				] as const;
 			} );
 
 			return { self, others, inbox } satisfies Connection;
@@ -182,7 +206,11 @@ export const ChatRoomsLive = Layer.effect(
 			}
 
 			const next = HashMap.remove( entries, connId );
-			return [ undefined, next, toAll( next, entry.room, MemberLeftEvent.make( { connId } ) ) ] as const;
+			return [
+				undefined,
+				next,
+				toAll( next, entry.room, MemberLeftEvent.make( { connId } ) )
+			] as const;
 		} );
 
 		/**
@@ -226,7 +254,11 @@ export const ChatRoomsLive = Layer.effect(
 				at: now
 			};
 
-			const next = HashMap.set( entries, connId, { ...entry, tokens: tokens - 1, refilledAt: now } );
+			const next = HashMap.set(
+				entries,
+				connId,
+				{ ...entry, tokens: tokens - 1, refilledAt: now }
+			);
 			return [
 				{ room: entry.room, message },
 				next,
@@ -266,26 +298,39 @@ export const ChatRoomsLive = Layer.effect(
 			let next = entries;
 			const deliveries: Array<Delivery> = [];
 			for ( const other of elsewhere ) {
-				const [ after, sent ] = update( next, other, outOfCall( other.member ), [ refuse( other, "joined-elsewhere" ) ] );
+				const [ after, sent ] = update(
+					next,
+					other,
+					outOfCall( other.member ),
+					[ refuse( other, "joined-elsewhere" ) ]
+				);
 				next = after;
 				deliveries.push( ...sent );
 			}
 
-			const [ after, sent ] = update( next, entry, { ...entry.member, inCall: true, audio, video } );
+			const [ after, sent ] = update(
+				next,
+				entry,
+				{ ...entry.member, inCall: true, audio, video }
+			);
 			return [ undefined, after, [ ...deliveries, ...sent ] ] as const;
 		} );
 
-		const inCallOnly = ( connId: string, f: ( member: ChatMember ) => ChatMember ) => commit( entries => {
-			const entry = Option.getOrUndefined( HashMap.get( entries, connId ) );
-			if ( !entry || !entry.member.inCall ) {
-				return [ undefined, entries, [] ] as const;
-			}
+		const inCallOnly = ( connId: string, f: ( member: ChatMember ) => ChatMember ) => commit(
+			entries => {
+				const entry = Option.getOrUndefined( HashMap.get( entries, connId ) );
+				if ( !entry || !entry.member.inCall ) {
+					return [ undefined, entries, [] ] as const;
+				}
 
-			const [ next, deliveries ] = update( entries, entry, f( entry.member ) );
-			return [ undefined, next, deliveries ] as const;
-		} );
+				const [ next, deliveries ] = update( entries, entry, f( entry.member ) );
+				return [ undefined, next, deliveries ] as const;
+			} );
 
-		const signal = ( connId: string, message: Extract<ClientEvent, { _tag: "chat/evt/SendSignal" }> ) =>
+		const signal = (
+			connId: string,
+			message: Extract<ClientEvent, { _tag: "chat/evt/SendSignal" }>
+		) =>
 			commit( entries => {
 				const from = Option.getOrUndefined( HashMap.get( entries, connId ) );
 				const to = Option.getOrUndefined( HashMap.get( entries, message.to ) );
@@ -299,7 +344,12 @@ export const ChatRoomsLive = Layer.effect(
 				return [
 					undefined,
 					entries,
-					allowed ? [ [ to.inbox, SignalEvent.make( { from: connId, payload: message.payload } ) ] as const ] : []
+					allowed ? [
+						[
+							to.inbox,
+							SignalEvent.make( { from: connId, payload: message.payload } )
+						] as const
+					] : []
 				] as const;
 			} );
 
@@ -335,10 +385,33 @@ export const ChatRoomsLive = Layer.effect(
 			}
 		} );
 
+		const post = Effect.fnUntraced( function* ( room: string, user: User, text: string ) {
+			const trimmed = text.trim().slice( 0, MAX_MESSAGE_LENGTH );
+			if ( trimmed === "" ) {
+				return;
+			}
+
+			const message: ChatMessage = {
+				id: crypto.randomUUID(),
+				userId: user.id,
+				name: user.name,
+				avatar: user.avatar,
+				text: trimmed,
+				at: yield* Clock.currentTimeMillis
+			};
+
+			yield* commit( entries => [
+				undefined,
+				entries,
+				toAll( entries, room, MessageEvent.make( { message } ) )
+			] as const );
+			yield* history.append( room, message );
+		} );
+
 		const members = ( room: string ) => SynchronizedRef.get( state ).pipe(
 			Effect.map( entries => inRoom( entries, room ).map( entry => entry.member ) )
 		);
 
-		return ChatRooms.of( { join, leave, setRole, handle, members } );
+		return ChatRooms.of( { join, leave, setRole, handle, post, members } );
 	} )
 );
